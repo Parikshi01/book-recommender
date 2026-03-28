@@ -299,25 +299,32 @@ def chat_recommender(user_message: str) -> str:
             f"  Description: {doc[:150]}...\n\n"
         )
 
-    response = groq_client.chat.completions.create(
-        model="llama-3.1-8b-instant",
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "You are an elegant, knowledgeable book curator with refined taste. "
-                    "Recommend books from the list below with warmth and insight. "
-                    "For each book explain clearly why it matches the reader's request. "
-                    "Use a sophisticated but approachable tone. "
-                    "Format each recommendation with the book title in bold.\n\n"
-                    f"Available books:\n{book_context}"
-                ),
-            },
-            {"role": "user", "content": user_message},
-        ],
-    )
-    return response.choices[0].message.content
-
+    # Retry up to 3 times
+    for attempt in range(3):
+        try:
+            response = groq_client.chat.completions.create(
+                model="llama-3.1-8b-instant",
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are an elegant, knowledgeable book curator with refined taste. "
+                            "Recommend books from the list below with warmth and insight. "
+                            "For each book explain clearly why it matches the reader's request. "
+                            "Use a sophisticated but approachable tone. "
+                            "Format each recommendation with the book title in bold.\n\n"
+                            f"Available books:\n{book_context}"
+                        ),
+                    },
+                    {"role": "user", "content": user_message},
+                ],
+                timeout=30,
+            )
+            return response.choices[0].message.content
+        except Exception as e:
+            if attempt == 2:
+                return f"Sorry, could not connect to the AI service. Please try again in a moment."
+            continue
 
 # ── Hero section ──────────────────────────────────────────────────────────────
 st.markdown("""
