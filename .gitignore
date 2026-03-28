@@ -1,5 +1,4 @@
 data-exploration.ipynb
-book_db/chroma.sqlite3
 embeddings.npy
 books_cleaned.csv
 books_final.csv
